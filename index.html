@@ -1781,7 +1781,10 @@ function calcTsukiMeiSei(honmeiSei, birthYear, birthMonth, birthDay) {
     if (m === 0) { m = 12; y = birthYear - 1; }
   }
   const monthIndex = (m >= 2) ? m - 1 : 12;
-  const baseMap = {1:8, 4:8, 7:8, 2:5, 5:5, 8:5, 3:2, 6:2, 9:2};
+  // 寅月(2月節入り)の月命星スタート値。本命星グループ別。
+  // 出典: 気学手帳 月命星早見表（物理・一次資料）で全108マス照合済み（2026-12-09）
+  // 一・四・七 → 八白 / 二・五・八 → 二黒 / 三・六・九 → 五黄
+  const baseMap = {1:8, 4:8, 7:8, 2:2, 5:2, 8:2, 3:5, 6:5, 9:5};
   const base = baseMap[honmeiSei];
   let sei = base - (monthIndex - 1);
   while (sei <= 0) sei += 9;
