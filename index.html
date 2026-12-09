@@ -3108,7 +3108,9 @@ function calcTsukibanChuu(year, month) {
   // 年盤中宮をベースに月盤中宮を算出
   // 月盤中宮 = 年盤中宮の月命星配置に従う
   const nenChuu = calcNenbanChuu(y);
-  const baseMap = {1:8,4:8,7:8,2:5,5:5,8:5,3:2,6:2,9:2};
+  // 出典: 気学手帳 月命星早見表（物理・一次資料）で全108マス照合済み（2026-12-09）
+  // 季世さんの daily 気学ツール実装(g=[1,4,7]?8:[2,5,8]?2:5)とも一致
+  const baseMap = {1:8,4:8,7:8,2:2,5:2,8:2,3:5,6:5,9:5};
   const base = baseMap[nenChuu];
   let chuu = base - (monthIndex - 1);
   while(chuu<=0) chuu+=9;
