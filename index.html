@@ -3085,12 +3085,14 @@ function expandBan(chuu) {
   return result; // {宮番号: 星番号}
 }
 
-// 年盤中宮 = calcHonmeiSei(今年, 2, 5) と同じ式
-function calcNenbanChuu(year) {
-  const risshun = getSetsuiri(year, 2);
-  // 節分(2/3〜4)以前は前年扱い
+// 年盤中宮 = calcHonmeiSei と同じ式
+// month/day は「見たい日」。省略すると今日。立春より前は前年の盤になる。
+function calcNenbanChuu(year, month, day) {
   const now = new Date();
-  const effectiveYear = (now.getMonth() === 0 || (now.getMonth() === 1 && now.getDate() < risshun)) ? year - 1 : year;
+  if (month === undefined) month = now.getMonth() + 1;
+  if (day === undefined) day = now.getDate();
+  const risshun = getSetsuiri(year, 2);
+  const effectiveYear = (month === 1 || (month === 2 && day < risshun)) ? year - 1 : year;
   let sum = String(effectiveYear).split('').reduce((s,d)=>s+parseInt(d,10),0);
   while(sum>9) sum = String(sum).split('').reduce((s,d)=>s+parseInt(d,10),0);
   let sei = 11 - sum; if(sei>9) sei-=9; if(sei<=0) sei+=9;
@@ -3098,17 +3100,18 @@ function calcNenbanChuu(year) {
 }
 
 // 月盤中宮
-function calcTsukibanChuu(year, month) {
-  // 月命星の算出と同じロジックで「今月」の中宮を求める
+// day は「見たい日」。省略すると今日。節入りより前は前の月の盤になる。
+function calcTsukibanChuu(year, month, day) {
+  if (day === undefined) day = new Date().getDate();
   const setsuDay = getSetsuiri(year, month);
-  const now = new Date();
-  let m = month, y = year;
-  if(now.getDate() < setsuDay) { m = month-1; if(m===0){m=12;y=year-1;} }
+  let m = month;
+  if (day < setsuDay) { m = month - 1; if (m === 0) m = 12; }
   const monthIndex = (m>=2) ? m-1 : 12;
-  // 年盤中宮をベースに月盤中宮を算出
-  // 月盤中宮 = 年盤中宮の月命星配置に従う
-  const nenChuu = calcNenbanChuu(y);
-  const baseMap = {1:8,4:8,7:8,2:5,5:5,8:5,3:2,6:2,9:2};
+  // 見たい日の年盤中宮（立春前は前年）から、寅月の起点を決める
+  const nenChuu = calcNenbanChuu(year, month, day);
+  // calcTsukiMeiSei と同じ表。一・四・七 → 八白 / 二・五・八 → 二黒 / 三・六・九 → 五黄
+  // 月盤は年をまたいでも毎月1つずつ下がる（一白年の丑月=六白 → 次の寅月=五黄）
+  const baseMap = {1:8, 4:8, 7:8, 2:2, 5:2, 8:2, 3:5, 6:5, 9:5};
   const base = baseMap[nenChuu];
   let chuu = base - (monthIndex - 1);
   while(chuu<=0) chuu+=9;
@@ -3283,8 +3286,8 @@ function updateDirectionTab(dateStr) {
     input.value = today;
   }
 
-  const nenChuu   = calcNenbanChuu(y);
-  const tsukiChuu = calcTsukibanChuu(y, m);
+  const nenChuu   = calcNenbanChuu(y, m, d);
+  const tsukiChuu = calcTsukibanChuu(y, m, d);
   const nichiChuu = calcNichibanchuuForDate(y, m, d);
 
   drawDirectionCompass('dir-canvas-year',  'dir-legend-year',  nenChuu,   honmeiSei);
